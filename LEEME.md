@@ -187,6 +187,18 @@ Catálogo nocturno y elegante (negro y dorado, con 4 temas: Reserva, Clásico, N
 - **Combos** como categoría, **«No te olvides»** con hielo, refrescos y snacks en el pedido, y una pastilla dorada en la portada («Delivery hasta medianoche»).
 - Ilustraciones propias de botellas, latas, hielo y combos (sin marcas) en `t/licoreria/img/`. Ver `sql/2026-11-28_plantilla_licoreria.sql`.
 
+## Plantilla Consultorio (odontólogos, plan Básico)
+
+Página limpia y profesional para consultorios dentales (4 temas: Clínico, Azul confianza, Estética y Noche).
+
+- **Banner con fotos** que cambian solas (hasta 6; en el teléfono la foto va arriba, completa) con el estado (abierto o cerrado), un aviso en pastilla y los **datos de confianza** (+12 años, +4.000 pacientes…).
+- **Tratamientos** por categoría con ícono o foto, duración, precio (o «desde») y «se cobra por pieza, mensual…».
+- **Presupuesto al instante:** el paciente toca + en los tratamientos, cambia cantidades, ve el total en $ y Bs con tu aviso y tus planes de pago, y lo envía por WhatsApp o pide una evaluación.
+- **Agenda de citas:** elige el motivo, el doctor (si hay más de uno), el día y la hora. Las horas salen del horario de atención (Mi negocio → Horario), cada cuánto hay una hora, la anticipación, los días hacia adelante y el descanso del mediodía (Citas y presupuestos). Llega por WhatsApp como **solicitud** con nombre, cédula, si es primera vez y una nota; el consultorio la confirma. No reserva la hora sola: dos pacientes podrían pedir la misma y tú decides.
+- **Fotos del consultorio** con visor a pantalla completa, **equipo** (foto, especialidad, estudios o registro), **opiniones** y **preguntas frecuentes**.
+- En el panel dice «Mis citas», «WhatsApp que recibe las citas» y «Hoy no atendemos», y no salen la mascota ni los cupones. Las citas y presupuestos enviados cuentan en «Mis citas».
+- Ilustraciones propias del consultorio y del equipo en `t/consultorio/img/`. Ver `sql/2026-11-29_plantilla_consultorio.sql`.
+
 ## Portada de la plantilla Burgers: nombre en la pared y foto propia
 
 La hamburguesa que se abre al bajar tiene una pared al fondo. Ahí sale escrito el nombre del negocio, detrás de la hamburguesa: las capas pasan por delante de las letras. Las fotos de la animación ya no traen ningún nombre, así que la plantilla sirve para cualquier negocio.
