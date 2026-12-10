@@ -5,7 +5,7 @@
   const K = window.EU_CATALOGOS;
   const EU = window.EU;
   const h = EU.h;
-  const api = EU.crearApi({ llave: "eu:panel", almacen: "local" });
+  const api = EU.crearApi({ llave: "eu:panel", almacen: "local", exigeSesion: true });
   const app = document.getElementById("app");
   const params = new URLSearchParams(location.search);
   const WA_EU = EU.soloNumeros(C.whatsappMarca);
@@ -106,9 +106,9 @@
     (usuario.value ? codigo : usuario).focus();
   }
 
-  function pantallaEntrada(mensaje) {
+  function pantallaEntrada(mensaje, usuarioPrevio) {
     document.title = "Entra a tu página";
-    const usuario = h("input", { class: "entrada", id: "usuario", type: "text", autocomplete: "username", autocapitalize: "none", spellcheck: false, value: params.get("u") || "", required: true, "aria-describedby": "usuario-ayuda" });
+    const usuario = h("input", { class: "entrada", id: "usuario", type: "text", autocomplete: "username", autocapitalize: "none", spellcheck: false, value: usuarioPrevio || params.get("u") || "", required: true, "aria-describedby": "usuario-ayuda" });
     const clave = h("input", { class: "entrada", id: "clave", type: "password", autocomplete: "current-password", required: true });
     const ver = h("button", { class: "btn btn-plano btn-chico", type: "button", onclick: () => { clave.type = clave.type === "password" ? "text" : "password"; ver.textContent = clave.type === "password" ? "Mostrar" : "Ocultar"; } }, "Mostrar");
     const error = h("p", { class: "banda rojo", role: "alert", hidden: !mensaje }, mensaje || "");
@@ -232,12 +232,13 @@
     pantallaEntrada();
   }
 
-  /* Copia de seguridad del borrador en el teléfono, por si se cierra la pestaña */
+  /* Copia de seguridad del borrador en el teléfono, por si se cierra la pestaña. Dice si quedó guardada. */
   function respaldar() {
     try {
       if (sucio()) localStorage.setItem(llaveBorrador(), JSON.stringify({ base: S.sitio.actualizado, n: S.nombre, c: S.borrador, t: Date.now() }));
       else localStorage.removeItem(llaveBorrador());
-    } catch (_) { /* sin espacio: no pasa nada */ }
+      return true;
+    } catch (_) { return false; } // sin espacio: no pasa nada
   }
   function recuperarBorrador() {
     S.respaldo = null;
@@ -748,7 +749,13 @@
       EU.aviso("Cambios guardados. Ya se ven en tu página.");
       limpiarFotos();
     } catch (err) {
-      if (err.status === 401) { EU.aviso("Tu sesión venció. Copia tus cambios importantes y vuelve a entrar.", true); }
+      if (err.status === 401 && respaldar()) {
+        // Los cambios quedan en este teléfono y al volver a entrar se ofrecen para recuperarlos
+        const usuario = S.principal && S.principal.slug;
+        await api.salir();
+        S.borrador = null;
+        pantallaEntrada("Tu sesión venció. Vuelve a entrar: tus cambios quedan guardados en este teléfono.", usuario);
+      } else if (err.status === 401) EU.aviso("Tu sesión venció. Copia tus cambios importantes y vuelve a entrar.", true);
       else EU.aviso(err.message || "No se pudo guardar.", true);
     } finally {
       S.guardando = false; refs.guardar.textContent = "Guardar"; pintarBarra();
@@ -2220,6 +2227,7 @@
               : "Tu página trabaja en " + EU.pais.monedaNombre + " (" + EU.pais.moneda + "). Si tu negocio está en otro país, cámbialo en «Mi negocio»."),
             h("li", {}, "Comparte tu enlace y tu código QR desde la sección Compartir.")),
           h("p", { class: "enlace-caja" }, enlace.replace(/^https?:\/\//, "")),
+          h("p", { class: "bienvenida-usuario" }, "Para entrar a este panel usa el usuario " + S.principal.slug + " y tu contraseña."),
           h("p", { class: "suave" }, estadoCuenta().texto + " No te pedimos tarjeta: al final eliges un plan o tu página se pausa."),
           h("div", { class: "banda azul bienvenida-codigo" }, "🔑 Crea tu código para recuperar la contraseña si algún día la olvidas. ",
             h("button", { class: "btn btn-chico", type: "button", onclick: () => { m.cerrar(); crearCodigo(); } }, "Crear mi código")));
