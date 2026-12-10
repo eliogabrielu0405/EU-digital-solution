@@ -34,8 +34,29 @@
     return new ErrorApi(msg, res.status, codigo);
   }
 
+  /* Lo que la persona escribe en «Usuario» → su usuario. Así entra aunque escriba el nombre del negocio
+     («Alele Makeup» → alele-makeup), pegue el enlace de su página (tiendo.store/?n=alele-makeup o
+     alele-makeup.tiendo.store) o ponga @ delante como en Instagram. Un usuario bien escrito no se toca
+     (los que creó el administrador pueden tener dos guiones seguidos) y un correo de otro lado sale tal cual. */
+  EU.usuarioDe = function (texto) {
+    let u = String(texto || "").trim().toLowerCase();
+    const base = String(C.dominioBase || "").toLowerCase();
+    const enlace = /[?&#](?:n|u)=([^&#\s]+)/.exec(u);
+    if (enlace) {
+      try { u = decodeURIComponent(enlace[1]).trim(); } catch (_) { u = enlace[1]; }
+    } else if (base) {
+      const host = u.replace(/^https?:\/\//, "").split(/[/?#:]/)[0];
+      const sub = host.endsWith("." + base) ? host.slice(0, -(base.length + 1)) : "";
+      if (sub && !/^(www|app|panel|admin)$/.test(sub)) u = sub;
+    }
+    if (u.charAt(0) === "@") u = u.slice(1);
+    const propio = "@" + String(C.dominioCorreo || "").toLowerCase();
+    if (propio.length > 1 && u.endsWith(propio)) u = u.slice(0, -propio.length);
+    if (u.includes("@") || /^[a-z0-9-]*$/.test(u)) return u;
+    return EU.slug ? EU.slug(u) : u.replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+  };
   EU.correoDe = function (usuario) {
-    const u = String(usuario || "").trim().toLowerCase();
+    const u = EU.usuarioDe(usuario);
     return u.includes("@") ? u : u + "@" + C.dominioCorreo;
   };
 

@@ -44,10 +44,24 @@
   const enlacesLegales = () => h("p", { class: "chico suave legales" },
     h("a", { href: "/terminos/", target: "_blank", rel: "noopener" }, "Términos y condiciones"), " · ",
     h("a", { href: "/privacidad/", target: "_blank", rel: "noopener" }, "Política de privacidad"));
+  /* El usuario: dónde lo ve la persona y qué decirle cuando ninguna página se llama así.
+     EU.usuarioDe acepta también el nombre del negocio o el enlace pegado. */
+  const ayudaUsuario = (id) => h("p", { class: "ayuda", id }, "Es el que sale en el enlace de tu página: " + (C.dominioBase || location.host) + "/?n=tu-usuario");
+  const noHayPagina = (u) => "No hay ninguna página con el usuario «" + u + "». Revísalo en el enlace de tu página.";
+  const NO_ES_CORREO = "Tu usuario no es tu correo: es el que sale en el enlace de tu página.";
+  // Cuando el usuario y la contraseña (o el código) no coinciden, dice si lo que falla es el usuario.
+  // eu_usuario_libre da «libre» cuando el usuario está bien escrito y ninguna página lo tiene.
+  async function avisoDeUsuario(u) {
+    if (u.includes("@")) return NO_ES_CORREO;
+    try { if ((await api.rpc("eu_usuario_libre", { p_usuario: u })) === true) return noHayPagina(u); }
+    catch (_) { /* sin conexión: queda el aviso general */ }
+    return "";
+  }
+
   /* Recuperar la contraseña con el código de recuperación (sin escribirle a Tiendo) */
   function pantallaRecuperar(usuarioPrevio) {
     document.title = "Cambia tu contraseña";
-    const usuario = h("input", { class: "entrada", id: "r-usuario", type: "text", autocomplete: "username", autocapitalize: "none", spellcheck: false, value: String(usuarioPrevio || params.get("u") || "").trim(), required: true });
+    const usuario = h("input", { class: "entrada", id: "r-usuario", type: "text", autocomplete: "username", autocapitalize: "none", spellcheck: false, value: String(usuarioPrevio || params.get("u") || "").trim(), required: true, "aria-describedby": "r-usuario-ayuda" });
     const codigo = h("input", { class: "entrada codigo-entrada", id: "r-codigo", type: "text", autocomplete: "one-time-code", autocapitalize: "characters", spellcheck: false, maxlength: 20, placeholder: "XXXX-XXXX-XXXX", required: true });
     const a = h("input", { class: "entrada", id: "r-clave", type: "password", autocomplete: "new-password", minlength: 8, required: true });
     const b = h("input", { class: "entrada", id: "r-repite", type: "password", autocomplete: "new-password", minlength: 8, required: true });
@@ -58,7 +72,7 @@
         EU.selectorIdiomas ? EU.selectorIdiomas() : null),
       h("div", { class: "hoja-cab" }, h("h1", {}, "Cambia tu contraseña"), h("p", {}, "Con tu usuario y tu código de recuperación (el que guardaste, como K7QM-3XHP-9TAD).")),
       h("div", { class: "campos" },
-        h("div", { class: "campo" }, h("label", { for: "r-usuario" }, "Usuario"), usuario),
+        h("div", { class: "campo" }, h("label", { for: "r-usuario" }, "Usuario"), usuario, ayudaUsuario("r-usuario-ayuda")),
         h("div", { class: "campo" }, h("label", { for: "r-codigo" }, "Código de recuperación"), codigo),
         h("div", { class: "dos-col" },
           h("div", { class: "campo" }, h("label", { for: "r-clave" }, "Contraseña nueva"), a),
@@ -72,14 +86,15 @@
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
       error.hidden = true;
-      const u = usuario.value.trim().toLowerCase(), cod = codigo.value.trim();
-      const falta = !u ? "Escribe tu usuario." : cod.replace(/[^A-Za-z0-9]/g, "").length !== 12 ? "El código tiene 12 letras y números, como K7QM-3XHP-9TAD." :
+      const u = EU.usuarioDe(usuario.value), cod = codigo.value.trim();
+      const falta = !u ? "Escribe tu usuario." : u.includes("@") ? NO_ES_CORREO : u.length > 40 ? noHayPagina(u) :
+        cod.replace(/[^A-Za-z0-9]/g, "").length !== 12 ? "El código tiene 12 letras y números, como K7QM-3XHP-9TAD." :
         a.value.length < 8 ? "La contraseña debe tener al menos 8 caracteres." : a.value !== b.value ? "Las dos contraseñas no son iguales." : "";
       if (falta) { error.textContent = falta; error.hidden = false; return; }
       boton.disabled = true; boton.textContent = "Cambiando";
       try {
         const ok = await api.rpc("eu_recuperar_clave", { p_usuario: u, p_codigo: cod, p_clave: a.value });
-        if (!ok) throw new Error("El usuario o el código no son correctos.");
+        if (!ok) throw new Error((await avisoDeUsuario(u)) || "El usuario o el código no son correctos.");
         await api.entrar(u, a.value);
         await cargar();
         EU.aviso("Listo, tu contraseña nueva ya funciona. Crea un código nuevo en Primeros pasos.");
@@ -93,7 +108,7 @@
 
   function pantallaEntrada(mensaje) {
     document.title = "Entra a tu página";
-    const usuario = h("input", { class: "entrada", id: "usuario", type: "text", autocomplete: "username", autocapitalize: "none", spellcheck: false, value: params.get("u") || "", required: true });
+    const usuario = h("input", { class: "entrada", id: "usuario", type: "text", autocomplete: "username", autocapitalize: "none", spellcheck: false, value: params.get("u") || "", required: true, "aria-describedby": "usuario-ayuda" });
     const clave = h("input", { class: "entrada", id: "clave", type: "password", autocomplete: "current-password", required: true });
     const ver = h("button", { class: "btn btn-plano btn-chico", type: "button", onclick: () => { clave.type = clave.type === "password" ? "text" : "password"; ver.textContent = clave.type === "password" ? "Mostrar" : "Ocultar"; } }, "Mostrar");
     const error = h("p", { class: "banda rojo", role: "alert", hidden: !mensaje }, mensaje || "");
@@ -103,10 +118,10 @@
         EU.selectorIdiomas ? EU.selectorIdiomas() : null),
       h("div", { class: "hoja-cab" }, h("h1", {}, "Entra a tu página"), h("p", {}, "Con tu usuario y tu contraseña.")),
       h("div", { class: "campos" },
-        h("div", { class: "campo" }, h("label", { for: "usuario" }, "Usuario"), usuario),
+        h("div", { class: "campo" }, h("label", { for: "usuario" }, "Usuario"), usuario, ayudaUsuario("usuario-ayuda")),
         h("div", { class: "campo" }, h("div", { class: "hoja-fila" }, h("label", { for: "clave", style: "font-weight:700" }, "Contraseña"), ver), clave)),
       error, boton,
-      h("p", { class: "chico suave" }, "¿Se te olvidó la contraseña? ", h("button", { class: "btn btn-plano btn-chico enlace-btn", type: "button", onclick: () => pantallaRecuperar(usuario.value) }, "Cámbiala con tu código"), "."),
+      h("p", { class: "chico suave" }, "¿Se te olvidó la contraseña? ", h("button", { class: "btn btn-plano btn-chico enlace-btn", type: "button", onclick: () => pantallaRecuperar(EU.usuarioDe(usuario.value)) }, "Cámbiala con tu código"), "."),
       h("hr", { class: "separa" }),
       h("div", { class: "acciones", style: "justify-content:space-between" },
         h("a", { class: "btn btn-sec btn-chico", href: "/registro/" }, "Crear mi página gratis"),
@@ -115,11 +130,13 @@
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
       error.hidden = true;
-      if (!usuario.value.trim() || !clave.value) { error.textContent = "Escribe tu usuario y tu contraseña."; error.hidden = false; return; }
+      const u = EU.usuarioDe(usuario.value);
+      if (!u || !clave.value) { error.textContent = "Escribe tu usuario y tu contraseña."; error.hidden = false; return; }
       boton.disabled = true; boton.textContent = "Entrando";
-      try { await api.entrar(usuario.value.trim(), clave.value); await cargar(); }
+      try { await api.entrar(u, clave.value); await cargar(); }
       catch (err) {
-        error.textContent = err.codigo === "invalid_credentials" || err.status === 400 ? "El usuario o la contraseña no son correctos." : err.message;
+        const noCoinciden = err.codigo === "invalid_credentials" || err.status === 400;
+        error.textContent = noCoinciden ? (await avisoDeUsuario(u)) || "El usuario o la contraseña no son correctos." : err.message;
         error.hidden = false; boton.disabled = false; boton.textContent = "Entrar";
       }
     });
