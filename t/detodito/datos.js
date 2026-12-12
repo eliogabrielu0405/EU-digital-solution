@@ -48,9 +48,9 @@
         vars: { "--tablero": "#24272B", "--agujero": "#141618", "--hoja": "#2E3236", "--hoja-2": "#363B40", "--texto": "#F1EEE8", "--gris": "#AEB4B9", "--regla": "#454B51",
           "--principal": "#D5AE7B", "--principal-hondo": "#C29A66", "--sobre-principal": "#1E1A16", "--sello-texto": "#FF8D80",
           "--boton-etq": "#1E1A16", "--sobre-boton-etq": "#F4E3C8" } },
-      { id: "noche", nombre: "Noche roja (oscuro)", muestra: ["#D2463A", "#F1EEE8", "#1E1B1A"], modo: "dark",
+      { id: "noche", nombre: "Noche roja (oscuro)", muestra: ["#CC4236", "#F1EEE8", "#1E1B1A"], modo: "dark",
         vars: { "--tablero": "#1E1B1A", "--agujero": "#0F0D0C", "--hoja": "#2A2624", "--hoja-2": "#34302D", "--texto": "#F1EEE8", "--gris": "#B3ACA6", "--regla": "#46403C",
-          "--principal": "#D2463A", "--principal-hondo": "#B5362B", "--sobre-principal": "#FFFFFF", "--sello-texto": "#FF8D80" } },
+          "--principal": "#CC4236", "--principal-hondo": "#B5362B", "--sobre-principal": "#FFFFFF", "--sello-texto": "#FF8D80" } },
     ],
     colorear(c, col) {
       const v = {};
