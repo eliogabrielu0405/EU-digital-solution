@@ -174,10 +174,11 @@
       {
         id: "titulos", titulo: "Títulos de la página", intro: "Cambia los títulos de cada parte de tu página para que hablen de tu negocio. Si dejas uno vacío, sale el que trae la plantilla.",
         campos: [
-          { tipo: "texto", ruta: "titulos.tratEtiqueta", etiqueta: "Tratamientos: frase pequeña", max: 40, placeholder: "Tratamientos", ayuda: "La palabra pequeña de color que sale encima del título. Ej: «Servicios»." },
+          { tipo: "texto", ruta: "titulos.tratEtiqueta", etiqueta: "Tratamientos: frase pequeña", max: 40, placeholder: "Tratamientos", ayuda: "La palabra pequeña de color que sale encima del título y en el menú de arriba. Ej: «Servicios»." },
           { tipo: "texto", ruta: "titulos.trat", etiqueta: "Tratamientos: título", max: 70, placeholder: "Cuidamos tu sonrisa de principio a fin" },
           { tipo: "area", ruta: "titulos.tratSub", etiqueta: "Tratamientos: texto debajo", max: 160, filas: 2, placeholder: "Mira los precios, agenda tu cita o arma tu presupuesto en un minuto." },
           { tipo: "texto", ruta: "titulos.consEtiqueta", etiqueta: "Fotos del consultorio: frase pequeña", max: 40, placeholder: "Nuestro espacio", ayuda: "El título grande de esta parte se cambia en «Fotos y equipo»." },
+          { tipo: "texto", ruta: "titulos.navCons", etiqueta: "Fotos del consultorio: nombre en el menú de arriba", max: 24, placeholder: "Consultorio", ayuda: "El menú de arriba se ve en la computadora. Ej: «La oficina»." },
           { tipo: "area", ruta: "titulos.consSub", etiqueta: "Fotos del consultorio: texto debajo", max: 160, filas: 2, placeholder: "Un espacio cómodo, limpio y con equipos modernos. Toca una foto para verla en grande." },
           { tipo: "texto", ruta: "titulos.equipoEtiqueta", etiqueta: "Equipo: frase pequeña", max: 40, placeholder: "Nuestro equipo" },
           { tipo: "texto", ruta: "titulos.equipo", etiqueta: "Equipo: título", max: 70, placeholder: "Profesionales que te escuchan" },

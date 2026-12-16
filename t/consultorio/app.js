@@ -276,7 +276,7 @@ EU.alListo(function (sitio) {
 
   /* ───────── Títulos que el dueño cambió (Títulos de la página). Vacío = el de la plantilla ───────── */
   const TIT = c.titulos || {};
-  [["ey-trat", "tratEtiqueta", 40], ["t-trat", "trat", 70], ["sub-trat", "tratSub", 160],
+  [["ey-trat", "tratEtiqueta", 40], ["nav-trat", "tratEtiqueta", 40], ["nav-consultorio", "navCons", 24], ["t-trat", "trat", 70], ["sub-trat", "tratSub", 160],
     ["ey-cons", "consEtiqueta", 40], ["sub-cons", "consSub", 160],
     ["ey-equipo", "equipoEtiqueta", 40], ["t-equipo", "equipo", 70],
     ["ey-op", "opEtiqueta", 40], ["t-op", "op", 70],
